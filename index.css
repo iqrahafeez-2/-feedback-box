@@ -1,0 +1,71 @@
+import { useState } from 'react'
+import { supabase } from '../supabaseClient'
+
+export default function AdminLogin({ onBack }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const handleLogin = async () => {
+    if (!email || !password) return
+    setLoading(true)
+    setError('')
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    setLoading(false)
+    if (error) setError(error.message)
+  }
+
+  return (
+    <div className="admin-login-screen">
+      <div className="admin-card">
+        <div className="card-accent-bar" />
+
+        <button className="back-btn" onClick={onBack}>
+          <span className="back-arrow">←</span> Back
+        </button>
+
+        <div className="card-eyebrow">
+          <span className="eyebrow-dot" />
+          Restricted Access
+        </div>
+        <h1 className="card-title">Admin<br />Portal</h1>
+        <p className="card-subtitle">Sign in with your administrator credentials to access the dashboard.</p>
+
+        <div className="form-group">
+          <label className="form-label">Email Address</label>
+          <input
+            type="email"
+            className="form-input"
+            placeholder="admin@example.com"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && handleLogin()}
+          />
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">Password</label>
+          <input
+            type="password"
+            className="form-input"
+            placeholder="••••••••"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && handleLogin()}
+          />
+        </div>
+
+        <button
+          className="admin-submit-btn"
+          onClick={handleLogin}
+          disabled={loading || !email || !password}
+        >
+          {loading ? 'Signing in...' : 'Access Dashboard →'}
+        </button>
+
+        {error && <div className="error-msg">⚠ {error}</div>}
+      </div>
+    </div>
+  )
+}
